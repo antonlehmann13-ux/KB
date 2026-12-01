@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kettlebell 20 Min</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#16171a">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KB 20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp, sportlich, wie ein Coach am Rand
+   IDEA: Wanduhr im Betonkeller-Gym, Übungsname gross wie das Video-Overlay
+   PICTURE: grosser Fortschrittsring mit Restzeit und aktueller Übung
+   COLOUR and TYPE: Beton-Anthrazit, Kreide-Weiss, Kettlebell-Orange; Barlow Condensed + Inter
+   LAYOUT: Timer oben, Steuerung darunter, Übungsliste unten */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#16171a);--card:light-dark(#fff,#202226);--ink:light-dark(#16171a,#f1efe9);--mute:light-dark(#62646a,#9a9ca3);--line:light-dark(#d8d6cf,#33363c);--acc:#f28c1b;--rest:#3b8fd9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 2px;text-transform:uppercase;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.clock{position:relative;aspect-ratio:1;max-width:400px;margin:0 auto}
+.clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.clock circle{fill:none;stroke-width:14}
+.track{stroke:var(--line)}
+#ring{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.inner{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#phase{font-size:14px;color:var(--mute);font-weight:600}
+#ex{font:700 clamp(28px,8vw,44px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:6px 0 4px;text-wrap:balance}
+#reps{font-size:15px;color:var(--mute)}
+#sec{font:700 clamp(56px,17vw,92px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-top:6px}
+.stats{display:flex;justify-content:space-between;gap:8px;margin:14px 0;font-size:14px;color:var(--mute)}
+.stats b{display:block;color:var(--ink);font:700 24px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#next{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:14px}
+#next span{color:var(--mute)}
+.btns{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px}
+button{font:600 16px Inter,sans-serif;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#go{background:var(--acc);border-color:var(--acc);color:#16171a;font-size:18px}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center;padding:6px 0 14px}
+.set input,.set select{font:16px Inter,sans-serif;width:110px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+ol{margin:18px 0 0;padding:0;list-style:none;counter-reset:n}
+li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line)}
+li::before{content:counter(n);font:700 18px "Barlow Condensed";color:var(--mute);width:1.4em}
+li .r{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+li.on{color:var(--acc);font-weight:600}li.on::before{color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+@media(prefers-reduced-motion:reduce){#ring{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>One Kettlebell · 20 Min</h1>
+  <p class="sub">10 Übungen à 10 Wdh, kurz Pause, dann wieder von vorne – so viele Runden wie möglich.</p>
+
+  <div class="clock">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle id="ring" cx="100" cy="100" r="90"/></svg>
+    <div class="inner">
+      <div id="phase">Bereit</div>
+      <div id="ex">Los geht's</div>
+      <div id="reps">Tippe auf Start</div>
+      <div id="sec">0:00</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div>Runde<b id="round">0</b></div>
+    <div style="text-align:center">Gesamt übrig<b id="total">20:00</b></div>
+    <div style="text-align:right">Übung<b id="idx">–</b></div>
+  </div>
+  <div id="next"><span>Als Nächstes:</span> <strong id="nextName">Kettlebell Swings</strong></div>
+
+  <div class="btns">
+    <button id="back" type="button" aria-label="Vorherige Übung">◀ Zurück</button>
+    <button id="go" type="button">Start</button>
+    <button id="skip" type="button" aria-label="Nächste Übung">Weiter ▶</button>
+  </div>
+
+  <details>
+    <summary>Einstellungen</summary>
+    <div class="set">
+      <label for="work">Zeit pro Übung (Sek.)</label><input id="work" type="number" min="15" max="120" step="5" value="40">
+      <label for="trans">Wechselzeit (Sek.)</label><input id="trans" type="number" min="0" max="30" step="5" value="10">
+      <label for="rest">Pause nach Runde (Sek.)</label><input id="rest" type="number" min="0" max="180" step="15" value="60">
+      <label for="dur">Gesamtdauer (Min.)</label><input id="dur" type="number" min="5" max="60" step="5" value="20">
+      <label for="voice">Sprachansage</label><select id="voice"><option value="1">An</option><option value="0">Aus</option></select>
+    </div>
+  </details>
+
+  <ol id="list"></ol>
+  <p class="hint">Schneller fertig mit den 10 Wdh? Tippe «Weiter». Ton an und Bildschirm nicht sperren, damit die Ansagen kommen.</p>
+</div>
+
+<script>
+{
+const EX=[
+ ['Kettlebell Swings','10 Wdh'],
+ ['Goblet Reverse Lunges','10 Wdh, abwechselnd'],
+ ['Goblet Squats','10 Wdh'],
+ ['Gorilla Rows','10 Wdh, abwechselnd'],
+ ['Strict Press','10 Wdh, 5 pro Arm'],
+ ['Halos','10 Wdh, 5 pro Richtung'],
+ ['Leg Open & Close','10 Wdh über die Kettlebell'],
+ ['Seated Twists','10 Wdh'],
+ ['Kettlebell Knee Raises links','10 Wdh, linkes Knie'],
+ ['Kettlebell Knee Raises rechts','10 Wdh, rechtes Knie']
+];
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*90, ring=$('ring');
+ring.style.strokeDasharray=C;
+$('list').innerHTML=EX.map(e=>`<li><span>${e[0]}</span><span class="r">${e[1]}</span></li>`).join('');
+const items=[...document.querySelectorAll('#list li')];
+const v=id=>Math.max(0,+$(id).value||0);
+let st={running:false,phase:'idle',i:0,round:0,left:0,len:1,total:0,last:0},timer=null,ac=null,lock=null;
+
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function beep(f=880,d=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){if($('voice').value!=='1')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+
+function setPhase(p){
+  st.phase=p;
+  const e=EX[st.i];
+  if(p==='trans'){st.len=st.left=v('trans');say(`Nächste Übung: ${e[0]}. ${e[1]}.`);if(!st.len)return setPhase('work')}
+  else if(p==='work'){st.len=st.left=v('work');beep(1046,.25);if(v('trans')===0)say(`${e[0]}. ${e[1]}.`);else say('Los!')}
+  else if(p==='rest'){st.len=st.left=v('rest');say(`Runde ${st.round} geschafft. ${v('rest')} Sekunden Pause.`);if(!st.len)return nextRound()}
+  render();
+}
+function nextRound(){st.round++;st.i=0;setPhase('trans')}
+function advance(){
+  if(st.phase==='trans')return setPhase('work');
+  if(st.phase==='work'){if(st.i<EX.length-1){st.i++;return setPhase('trans')}return setPhase('rest')}
+  if(st.phase==='rest')return nextRound();
+}
+function back(){
+  if(st.phase==='idle'||st.phase==='done')return;
+  if(st.phase==='rest'){st.i=EX.length-1}else if(st.i>0)st.i--;
+  setPhase('trans');
+}
+function finish(){
+  st.running=false;st.phase='done';clearInterval(timer);
+  say(`Fertig! Stark. Du hast ${st.round} Runden geschafft.`);beep(660,.3);setTimeout(()=>beep(880,.4),350);
+  $('go').textContent='Neu starten';releaseLock();render();
+}
+function tick(){
+  const now=performance.now(),dt=(now-st.last)/1000;st.last=now;
+  if(!st.running)return;
+  st.total-=dt;st.left-=dt;
+  if(st.total<=0)return finish();
+  const s=Math.ceil(st.left);
+  if(st.left>0&&s<=3&&s!==st.cue){st.cue=s;beep(660)}
+  if(st.left<=0){st.cue=null;advance()}
+  render();
+}
+function render(){
+  const e=EX[st.i],ph=st.phase;
+  const lab={idle:'Bereit',trans:'Gleich geht\'s los',work:'Jetzt',rest:'Pause',done:'Fertig'}[ph];
+  $('phase').textContent=lab;
+  $('ex').textContent=ph==='rest'?'Durchatmen':ph==='done'?`${st.round} Runden`:ph==='idle'?'Los geht\'s':e[0];
+  $('reps').textContent=ph==='rest'?'Dann nächste Runde':ph==='done'?'Workout beendet':ph==='idle'?'Tippe auf Start':e[1];
+  $('sec').textContent=ph==='idle'?fmt(v('dur')*60):ph==='done'?'0:00':fmt(st.left);
+  const frac=(ph==='idle'||ph==='done')?1:Math.max(0,st.left/st.len);
+  ring.style.strokeDashoffset=C*(1-frac);
+  ring.style.stroke=ph==='rest'?'var(--rest)':ph==='trans'?'var(--mute)':'var(--acc)';
+  $('round').textContent=st.round;
+  $('total').textContent=fmt(ph==='idle'?v('dur')*60:st.total);
+  $('idx').textContent=ph==='idle'||ph==='done'?'–':`${st.i+1}/${EX.length}`;
+  const nx=ph==='rest'?EX[0][0]+' (neue Runde)':ph==='work'?(st.i<EX.length-1?EX[st.i+1][0]:'Pause'):e[0];
+  $('nextName').textContent=ph==='done'?'–':nx;
+  items.forEach((li,k)=>li.classList.toggle('on',k===st.i&&(ph==='work'||ph==='trans')));
+}
+async function getLock(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseLock(){try{lock&&lock.release()}catch(e){}lock=null}
+
+$('go').addEventListener('click',()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(st.phase==='idle'||st.phase==='done'){
+    st={running:true,phase:'idle',i:0,round:0,left:0,len:1,total:v('dur')*60,last:performance.now()};
+    say('Workout startet. Zwanzig Minuten, so viele Runden wie möglich.');
+    setTimeout(()=>{st.last=performance.now();nextRound()},2500);
+    clearInterval(timer);timer=setInterval(tick,200);$('go').textContent='Pause';getLock();render();return;
+  }
+  st.running=!st.running;st.last=performance.now();
+  $('go').textContent=st.running?'Pause':'Weiter';
+  if(st.running){getLock()}else{say('Pausiert');releaseLock()}
+});
+$('skip').addEventListener('click',()=>{if(st.phase!=='idle'&&st.phase!=='done'){st.cue=null;advance()}});
+$('back').addEventListener('click',()=>{st.cue=null;back()});
+['work','trans','rest','dur','voice'].forEach(id=>{
+  const el=$(id);try{const s=localStorage.getItem('kb_'+id);if(s!==null)el.value=s}catch(e){}
+  el.addEventListener('change',()=>{try{localStorage.setItem('kb_'+id,el.value)}catch(e){}render()});
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&st.running)getLock()});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+}
+</script>
+</body>
+</html>
